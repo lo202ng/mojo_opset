@@ -1537,6 +1537,35 @@ operators:
             - tests/performance/modules/test_indexer.py
           950/performance:
             - tests/performance/modules/test_indexer.py
+  log_softmax:
+    rules:
+      - paths:
+          - mojo_opset/functions/log_softmax.py
+          - mojo_opset/kernels/torch/log_softmax.py
+        jobs:
+          950/catlass:
+            - tests/functions/test_log_softmax.py
+          950/performance:
+            - tests/performance/functions/test_log_softmax.py
+      - paths:
+          - mojo_opset/kernels/npu_a5_catlass/_log_softmax_kernels.py
+          - mojo_opset/kernels/npu_a5_catlass/_log_softmax_tiling.py
+          - mojo_opset/kernels/npu_a5_catlass/log_softmax.py
+        jobs:
+          950/catlass:
+            - tests/functions/test_log_softmax.py
+          950/performance:
+            - tests/performance/functions/test_log_softmax.py
+      - paths:
+          - tests/functions/test_log_softmax.py
+        jobs:
+          950/catlass:
+            - tests/functions/test_log_softmax.py
+      - paths:
+          - tests/performance/functions/test_log_softmax.py
+        jobs:
+          950/performance:
+            - tests/performance/functions/test_log_softmax.py
   matmul:
     rules:
       - paths:
