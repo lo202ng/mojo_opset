@@ -53,6 +53,7 @@ from .position_embedding import vision_rope_2d_infer
 from .quantization import dequant
 from .quantization import dynamic_quant
 from .quantization import static_quant
+from .reduce_mean import reduce_mean
 from .rms_norm import rms_norm
 from .rope import rope
 from .rope_cos_sin import rope_cos_sin
@@ -115,6 +116,7 @@ __all__ = [
     "prefill_gqa_infer",
     "quant_batch_gemm_reduce_sum",
     "quant_gemm",
+    "reduce_mean",
     "reject_sampling",
     "residual_add_layer_norm_infer",
     "residual_add_layer_norm_quant",
