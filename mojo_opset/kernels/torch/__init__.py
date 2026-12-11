@@ -69,6 +69,7 @@ OPS = {
     "rope": "rope",
     "matmul": "matmul",
     "mm": "mm",
+    "reduce_mean": "reduce_mean",
 }
 
 
