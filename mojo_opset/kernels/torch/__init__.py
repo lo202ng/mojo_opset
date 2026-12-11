@@ -63,6 +63,7 @@ OPS = {
     "swiglu": "swiglu",
     "situ_and_mul": "situ_and_mul",
     "rms_norm": "rms_norm",
+    "log_softmax": "log_softmax",
     "swa": "attention",
     "swa_infer": "attention",
     "native_swa_infer": "attention",
