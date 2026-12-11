@@ -12,6 +12,7 @@ npu.a5:
   embedding_nf4_dequant: triton
   flash_attention: triton
   flash_attention_infer: triton
+  flash_attention_score: catlass
   flex_attention: triton
   flex_attention_v2: triton
   gelu: triton

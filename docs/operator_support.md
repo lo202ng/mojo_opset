@@ -16,6 +16,7 @@ supported shapes, dtypes and options.
 | `embedding_nf4_dequant` | triton | triton |
 | `flash_attention` | triton, torch_npu, native | triton, torch_npu |
 | `flash_attention_infer` | triton | triton |
+| `flash_attention_score` | — | catlass |
 | `flex_attention` | triton | triton |
 | `flex_attention_v2` | triton | triton |
 | `flex_attention_v2_fwd` | triton | triton |
