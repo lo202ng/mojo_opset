@@ -12,6 +12,7 @@ from .convolution import causal_conv1d
 from .convolution import causal_conv1d_update_state_infer
 from .flex_attention import flex_attention
 from .flex_attention_v2 import flex_attention_v2
+from .flash_attention_score import flash_attention_score
 from .flex_attention_v2 import flex_attention_v2_bwd
 from .flex_attention_v2 import flex_attention_v2_fwd
 from .fused_quantization import dequant_swiglu_quant
@@ -87,6 +88,7 @@ __all__ = [
     "embedding_nf4_dequant",
     "flash_attention",
     "flash_attention_infer",
+    "flash_attention_score",
     "flex_attention",
     "flex_attention_v2",
     "flex_attention_v2_bwd",

@@ -694,6 +694,29 @@ operators:
             - tests/performance/functions/test_attention.py
           950/performance:
             - tests/performance/functions/test_attention.py
+  flash_attention_score:
+    rules:
+      - paths:
+          - mojo_opset/functions/flash_attention_score.py
+          - mojo_opset/kernels/npu_a5_catlass/_fa_fwd_host.py
+          - mojo_opset/kernels/npu_a5_catlass/_fa_fwd_kernels.py
+          - mojo_opset/kernels/npu_a5_catlass/flash_attention_score.py
+          - mojo_opset/kernels/torch/flash_attention_score.py
+        jobs:
+          950/catlass:
+            - tests/functions/test_flash_attention_score.py
+          950/performance:
+            - tests/performance/functions/test_flash_attention_score.py
+      - paths:
+          - tests/functions/test_flash_attention_score.py
+        jobs:
+          950/catlass:
+            - tests/functions/test_flash_attention_score.py
+      - paths:
+          - tests/performance/functions/test_flash_attention_score.py
+        jobs:
+          950/performance:
+            - tests/performance/functions/test_flash_attention_score.py
   flex_attention:
     rules:
       - paths:

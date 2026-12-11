@@ -58,6 +58,7 @@ OPS = {
     "causal_conv1d": "convolution",
     "flash_attention": "attention",
     "flash_attention_infer": "attention",
+    "flash_attention_score": "flash_attention_score",
     "silu": "silu",
     "gelu": "gelu",
     "swiglu": "swiglu",
