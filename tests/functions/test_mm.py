@@ -64,6 +64,18 @@ def test_mm_bitwise(accuracy_backend, shape):
 
 
 @pytest.mark.api("functions.mm")
+@pytest.mark.accuracy
+def test_mm_requires_grad_input_under_no_grad(accuracy_backend):
+    implementation, _, device = accuracy_backend
+    a = torch.rand(32, 48, device=device, dtype=torch.float32).requires_grad_()
+    b = torch.rand(48, 16, device=device, dtype=torch.float32)
+    with torch.no_grad():
+        actual = F.mm(a, b, implementation=implementation)
+        expected = F.mm(a, b, implementation="torch")
+    assert_close(actual, expected, torch.float32)
+
+
+@pytest.mark.api("functions.mm")
 @pytest.mark.parametrize("shape", [(0, 16, 16), (16, 0, 16), (16, 16, 0)])
 @pytest.mark.accuracy
 def test_mm_empty_dimensions(accuracy_backend, shape):

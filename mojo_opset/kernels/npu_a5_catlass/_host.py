@@ -85,8 +85,9 @@ def launch(a: torch.Tensor, b: torch.Tensor, batch: int, m_dim: int, n_dim: int,
     aic_num = cube_cores(a.device)
     out = torch.empty(batch * m_dim, n_dim, dtype=a.dtype, device=a.device)
     compiled = _compiled(m_dim, n_dim, k_dim, batch, a.dtype, aic_num)
-    tla_a = api.from_dlpack(a, layout_tag=tla.arch.RowMajor)
-    tla_b = api.from_dlpack(b, layout_tag=tla.arch.RowMajor)
-    tla_c = api.from_dlpack(out, layout_tag=tla.arch.RowMajor)
+    # DLPack export rejects tensors that require grad even inside torch.no_grad().
+    tla_a = api.from_dlpack(a.detach(), layout_tag=tla.arch.RowMajor)
+    tla_b = api.from_dlpack(b.detach(), layout_tag=tla.arch.RowMajor)
+    tla_c = api.from_dlpack(out.detach(), layout_tag=tla.arch.RowMajor)
     compiled(tla_a, tla_b, tla_c, block_num=aic_num)
     return out
