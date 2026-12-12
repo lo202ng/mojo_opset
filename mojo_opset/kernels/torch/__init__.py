@@ -59,6 +59,7 @@ OPS = {
     "flash_attention": "attention",
     "flash_attention_infer": "attention",
     "flash_attention_score": "flash_attention_score",
+    "flash_attention_score_grad": "flash_attention_score_grad",
     "silu": "silu",
     "gelu": "gelu",
     "swiglu": "swiglu",

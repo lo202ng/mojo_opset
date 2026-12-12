@@ -210,9 +210,19 @@ def test_flash_attention_score_rejects_bad_shapes_and_dtypes(accuracy_backend):
 
 @pytest.mark.api("functions.flash_attention_score")
 @pytest.mark.accuracy
-def test_flash_attention_score_rejects_training(accuracy_backend):
+def test_flash_attention_score_autograd(accuracy_backend):
     implementation, _, device = accuracy_backend
-    q, k, v = _qkv("BNSD", 1, 4, 1, 8, 8, 64, torch.float16, device)
-    q.requires_grad_()
-    with pytest.raises(RuntimeError, match="does not support training yet"):
-        F.flash_attention_score(q, k, v, head_num=4, implementation=implementation)
+    q, k, v = _qkv("BNSD", 1, 4, 1, 8, 8, 64, torch.bfloat16, device, seed=51)
+    q1, k1, v1 = q.clone().requires_grad_(), k.clone().requires_grad_(), v.clone().requires_grad_()
+    out = F.flash_attention_score(
+        q1, k1, v1, head_num=4, input_layout="BNSD", sparse_mode=3, implementation=implementation
+    )
+    out.float().sum().backward()
+
+    q2, k2, v2 = q.clone().requires_grad_(), k.clone().requires_grad_(), v.clone().requires_grad_()
+    ref = F.flash_attention_score(q2, k2, v2, head_num=4, input_layout="BNSD", sparse_mode=3, implementation="torch")
+    ref.float().sum().backward()
+
+    assert_close(q1.grad, q2.grad, torch.bfloat16, name="dq")
+    assert_close(k1.grad, k2.grad, torch.bfloat16, name="dk")
+    assert_close(v1.grad, v2.grad, torch.bfloat16, name="dv")
