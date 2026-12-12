@@ -11,18 +11,27 @@ import sys
 import mojo_opset
 import mojo_opset.kernels.npu_a5_catlass as provider
 import mojo_opset.kernels.npu_a5_catlass.flash_attention_score  # noqa: F401  -- registers the custom op
+import mojo_opset.kernels.npu_a5_catlass.flash_attention_score_grad  # noqa: F401  -- registers the custom op
 import mojo_opset.kernels.npu_a5_catlass.matmul  # noqa: F401  -- registers the custom op
 import mojo_opset.kernels.npu_a5_catlass.mm  # noqa: F401  -- registers the custom op
 
 assert provider.OPS == {
     "flash_attention_score": "flash_attention_score",
+    "flash_attention_score_grad": "flash_attention_score_grad",
     "matmul": "matmul",
     "mm": "mm",
 }
 assert not hasattr(provider, "prepare")
 assert "catlass" not in sys.modules
 
-mojo_opset.preload("flash_attention_score", "mm", "matmul", implementation="catlass", target="npu.a5")
+mojo_opset.preload(
+    "flash_attention_score",
+    "flash_attention_score_grad",
+    "mm",
+    "matmul",
+    implementation="catlass",
+    target="npu.a5",
+)
 assert "catlass" not in sys.modules
 assert "mojo_opset.kernels.npu_a5_catlass._kernels" not in sys.modules
 assert "mojo_opset.kernels.npu_a5_catlass._fa_fwd_kernels" not in sys.modules

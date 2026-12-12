@@ -4,6 +4,7 @@ from mojo_opset.utils._exports import extend_bindings as _extend_bindings
 
 OPS = {
     "flash_attention_score": "flash_attention_score",
+    "flash_attention_score_grad": "flash_attention_score_grad",
     "matmul": "matmul",
     "mm": "mm",
 }
