@@ -1,0 +1,77 @@
+# Draft: 950 / catlass CI workflow.
+# TODO(customer): confirm the self-hosted runner labels and the container image
+# (CANN >= 9.2 with a matching torch/torch_npu) before this can run.
+name: 950 Catlass CI
+
+on:
+  pull_request:
+    paths:
+      - "mojo_opset/functions/mm.py"
+      - "mojo_opset/functions/matmul.py"
+      - "mojo_opset/functions/reduce_mean.py"
+      - "mojo_opset/functions/log_softmax.py"
+      - "mojo_opset/functions/flash_attention_score*.py"
+      - "mojo_opset/kernels/npu_a5_catlass/**"
+      - "mojo_opset/kernels/torch/**"
+      - "mojo_opset/config/npu_a5.yaml"
+      - "tests/functions/test_*.py"
+      - "tests/performance/functions/test_*.py"
+      - "tests/ci/test_selection_public.yaml"
+      - ".github/workflows/npu-950-catlass.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npu-950-catlass-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catlass:
+    name: 950 / Catlass / 1 card
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # TODO(customer): replace with the real 950 runner labels.
+    runs-on: [self-hosted, linux-aarch64, mojo-a5-950]
+    timeout-minutes: 90
+    env:
+      MOJO_ASCEND_ARCH: a5
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --timeout 30 --retries 2 \
+            'pytest>=8.3.2,<9' einops pyyaml numpy packaging
+          python -m pip install --no-build-isolation --no-deps -e .
+
+      - name: Install CATLASS Python package
+        env:
+          # TODO(customer): set a repository variable when an internal index is required.
+          CATLASS_PIP_INDEX: ${{ vars.CATLASS_PIP_INDEX }}
+        run: |
+          if [ -n "$CATLASS_PIP_INDEX" ]; then
+            python -m pip install --disable-pip-version-check --timeout 30 --retries 2 \
+              --index-url "$CATLASS_PIP_INDEX" 'ascend-catlass==2.3.0'
+          else
+            python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'ascend-catlass==2.3.0'
+          fi
+          python -c "import catlass; import catlass.tla; print('catlass ok')"
+
+      - name: Run catlass tests
+        run: |
+          if [ -f /usr/local/Ascend/ascend-toolkit/set_env.sh ]; then
+            source /usr/local/Ascend/ascend-toolkit/set_env.sh
+          fi
+          BASE_REF_ARGS=()
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "${{ github.base_ref }}" ]; then
+            git fetch --no-tags origin "${{ github.base_ref }}" || true
+            BASE_REF_ARGS=(--base-ref "origin/${{ github.base_ref }}")
+          fi
+          timeout --signal=TERM --kill-after=60s 80m \
+            python .github/scripts/npu_pytest.py \
+            --target npu.a5 --implementation catlass --cards 1 \
+            "${BASE_REF_ARGS[@]}"
