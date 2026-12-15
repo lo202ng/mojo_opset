@@ -1,4 +1,4 @@
-# 950 / CATLASS CI.
+# 950 / A5 CI.
 # TODO(customer): the 950 self-hosted runner and container image are not published yet.
 # Fill in the matrix `runner` labels and the repository variable MOJO_950_CI_IMAGE
 # (CANN >= 9.2 with a matching torch/torch_npu) before enabling this workflow.
@@ -9,19 +9,6 @@ on:
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened, ready_for_review, edited]
-    paths:
-      - "mojo_opset/functions/mm.py"
-      - "mojo_opset/functions/matmul.py"
-      - "mojo_opset/functions/reduce_mean.py"
-      - "mojo_opset/functions/log_softmax.py"
-      - "mojo_opset/functions/flash_attention_score*.py"
-      - "mojo_opset/kernels/npu_a5_catlass/**"
-      - "mojo_opset/kernels/torch/**"
-      - "mojo_opset/config/npu_a5.yaml"
-      - "tests/functions/test_*.py"
-      - "tests/performance/functions/test_*.py"
-      - "tests/ci/test_selection_public.yaml"
-      - ".github/workflows/npu-950-catlass.yml"
 
 permissions:
   contents: read
@@ -40,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # A5 backends run in the same job layout; add one row per backend when it
+          # becomes available on 950 (for example triton, torch_npu or native).
           # TODO(customer): replace with the real 950 runner labels, mirroring the
           # linux-aarch64-a2-mojo-fed-* convention used by the 910B workflow.
           - {implementation: catlass, backend_name: CATLASS, runner: linux-aarch64-a5-mojo-fed-1, cards: 1, offset: 0, shards: 1}
@@ -103,17 +92,19 @@ jobs:
           python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'pytest>=8.3.2,<9' einops pyyaml
           python -m pip install --no-build-isolation --no-deps -e .
 
-      - name: Install CATLASS Python
+      - name: Install backend runtime
         timeout-minutes: 10
         run: |
           source /usr/local/Ascend/ascend-toolkit/set_env.sh
           source "$MOJO_CI_WORK_DIR/venv/bin/activate"
-          python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'ascend-catlass==2.3.0'
-          python - <<'PY'
+          if [ "$IMPLEMENTATION" = "catlass" ]; then
+            python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'ascend-catlass==2.3.0'
+            python - <<'PY'
           import importlib.metadata
           import catlass.tla
           print("ascend-catlass:", importlib.metadata.version("ascend-catlass"))
           PY
+          fi
 
       - name: Check environment
         timeout-minutes: 5
