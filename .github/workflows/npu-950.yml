@@ -84,6 +84,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          submodules: ${{ matrix.implementation == 'native' && 'recursive' || 'false' }}
 
       - name: Install dependencies
         timeout-minutes: 10
