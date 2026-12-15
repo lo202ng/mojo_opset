@@ -68,11 +68,11 @@ python -m pip install 'mojo-opset[catlass]'
 python -m catlass.bc_compile
 ```
 
-模板落在缓存目录的 `bc` 下（默认 `~/.cache/catlass/bc`）。换缓存目录或升级 `ascend-catlass-dsl` 后要重跑。
+模板落在缓存目录的 `bc` 下（默认 `~/.cache/catlass/bc`）。换缓存目录或升级 `ascend-catlass` 后要重跑。
 
 ## 实测
 
-Ascend 950PR，`torch 2.13.0+cpu`，`torch_npu 2.13.0`，`ascend-catlass-dsl 2.2.1`。
+Ascend 950DT，`torch 2.10.0+cpu`，`torch_npu 2.10.0.post7`，`ascend-catlass 2.3.0`。
 
 | 项目 | 结果 |
 | --- | --- |

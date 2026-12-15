@@ -20,7 +20,7 @@ _ARCH_ENV = "MOJO_CATLASS_NPU_ARCH"
 
 _INSTALL_HINT = (
     "CATLASS Python is unavailable. It requires an Ascend A5 generation device (950PR/950DT), CANN>=9.2.0 and "
-    "Python <3.14, plus the `ascend-catlass-dsl` package. Install it with "
+    "Python <3.14, plus the `ascend-catlass` package. Install it with "
     "`pip install mojo-opset[catlass]` and pre-compile the BC templates once with "
     "`python -m catlass.bc_compile`."
 )
