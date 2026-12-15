@@ -97,7 +97,7 @@ jobs:
 
       - name: Install CATLASS
         if: matrix.implementation == 'catlass'
-        timeout-minutes: 10
+        timeout-minutes: 20
         run: |
           source /usr/local/Ascend/ascend-toolkit/set_env.sh
           source "$MOJO_CI_WORK_DIR/venv/bin/activate"
