@@ -95,19 +95,18 @@ jobs:
           python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'pytest>=8.3.2,<9' einops pyyaml
           python -m pip install --no-build-isolation --no-deps -e .
 
-      - name: Install backend runtime
+      - name: Install CATLASS
+        if: matrix.implementation == 'catlass'
         timeout-minutes: 10
         run: |
           source /usr/local/Ascend/ascend-toolkit/set_env.sh
           source "$MOJO_CI_WORK_DIR/venv/bin/activate"
-          if [ "$IMPLEMENTATION" = "catlass" ]; then
-            python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'ascend-catlass==2.3.0'
-            python - <<'PY'
+          python -m pip install --disable-pip-version-check --timeout 30 --retries 2 'ascend-catlass==2.3.0'
+          python - <<'PY'
           import importlib.metadata
           import catlass.tla
           print("ascend-catlass:", importlib.metadata.version("ascend-catlass"))
           PY
-          fi
 
       - name: Check environment
         timeout-minutes: 5
