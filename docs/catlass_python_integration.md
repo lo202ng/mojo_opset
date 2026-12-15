@@ -23,6 +23,19 @@ mojo_opset/kernels/npu_a5_catlass/
     _host.py       编译缓存、tensor 绑定、launch
 ```
 
+## 使用示例
+
+```python
+import torch
+from mojo_opset import functions
+
+a = torch.randn(1024, 1024, device="npu", dtype=torch.bfloat16)
+b = torch.randn(1024, 1024, device="npu", dtype=torch.bfloat16)
+y = functions.mm(a, b, implementation="catlass")
+```
+
+仅 A5（950PR/950DT）支持，要求 CANN>=9.2；首次调用会编译 kernel。
+
 ## 四个容易踩的点
 
 **工具链不能在导入期加载。** provider 是懒加载的，但目标选中 `catlass` 后 dispatcher 会导入本包。若 `__init__.py` 直接 `import catlass`，没装该包的机器上会失败，且报错位置离算子调用很远。`_toolchain.toolchain()` 带 `lru_cache`，首次使用时才导入。
