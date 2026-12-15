@@ -116,6 +116,8 @@ jobs:
           mkdir -p test-results
           npu-smi info
           python - <<'PY' | tee test-results/environment.txt
+          import importlib.metadata
+          import os
           import platform
 
           import torch
@@ -124,9 +126,14 @@ jobs:
 
           print("Python:", platform.python_version(), "CPU:", platform.machine())
           print("Torch:", torch.__version__, "torch_npu:", torch_npu.__version__)
+          if os.environ["IMPLEMENTATION"] == "catlass":
+              import catlass.tla
+              catlass_version = importlib.metadata.version("ascend-catlass")
+              print("ascend-catlass:", catlass_version)
+              assert catlass_version == "2.3.0"
           assert platform.machine() == "aarch64"
           assert torch.npu.is_available()
-          assert torch.npu.device_count() >= int(__import__("os").environ["MOJO_CI_CARDS"])
+          assert torch.npu.device_count() >= int(os.environ["MOJO_CI_CARDS"])
           name = torch.npu.get_device_name(0)
           target = detect_target()
           print("Device:", name, "Mojo target:", target.key)
